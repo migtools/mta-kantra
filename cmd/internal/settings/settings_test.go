@@ -138,6 +138,60 @@ func TestConfig_trySetDefaultPodmanBin(t *testing.T) {
 	}
 }
 
+func TestWithDefaultVersionTag(t *testing.T) {
+	tests := []struct {
+		name    string
+		image   string
+		version string
+		want    string
+	}{
+		{
+			name:    "untagged image gets the version tag",
+			image:   "registry.redhat.io/mta/mta-cli-rhel9",
+			version: "8.2.4",
+			want:    "registry.redhat.io/mta/mta-cli-rhel9:8.2.4",
+		},
+		{
+			name:    "bare version tag is preserved",
+			image:   "registry.redhat.io/mta/mta-cli-rhel9:8.2.4",
+			version: "8.2.4",
+			want:    "registry.redhat.io/mta/mta-cli-rhel9:8.2.4",
+		},
+		{
+			name:    "v-prefixed tag is preserved",
+			image:   "registry.redhat.io/mta/mta-cli-rhel9:v8.2.4",
+			version: "8.2.4",
+			want:    "registry.redhat.io/mta/mta-cli-rhel9:v8.2.4",
+		},
+		{
+			name:    "unrelated tag is preserved",
+			image:   "quay.io/konveyor/kantra:devel",
+			version: "8.2.4",
+			want:    "quay.io/konveyor/kantra:devel",
+		},
+		{
+			name:    "digest-pinned image is preserved",
+			image:   "registry.redhat.io/mta/mta-cli-rhel9@sha256:abc123",
+			version: "8.2.4",
+			want:    "registry.redhat.io/mta/mta-cli-rhel9@sha256:abc123",
+		},
+		{
+			name:    "registry with port gets the version tag",
+			image:   "localhost:5000/mta/mta-cli-rhel9",
+			version: "8.2.4",
+			want:    "localhost:5000/mta/mta-cli-rhel9:8.2.4",
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := withDefaultVersionTag(tt.image, tt.version); got != tt.want {
+				t.Errorf("withDefaultVersionTag(%q, %q) = %q, want %q", tt.image, tt.version, got, tt.want)
+			}
+		})
+	}
+}
+
 func TestConfig_loadRunnerImg(t *testing.T) {
 	tests := []struct {
 		name              string
